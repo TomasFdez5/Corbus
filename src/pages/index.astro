@@ -1,0 +1,38 @@
+---
+import BusApp from '@/components/islands/BusApp';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="CorBus · Autobuses de Córdoba en directo">
+  <!-- client:only: the app is the whole page and only makes sense in the browser. -->
+  <BusApp client:only="react">
+    <!-- Static first paint with the home's shape (header, board, navigation), before any JS. -->
+    <div slot="fallback" class="fixed inset-0 flex flex-col bg-background" aria-busy="true">
+      <header class="flex items-center gap-2 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+        <p class="min-w-0 flex-1">
+          <span class="block font-heading text-2xl leading-none font-extrabold tracking-tight">
+            CorBus
+          </span>
+          <span class="mt-1 block truncate text-sm font-semibold text-muted-foreground">
+            Autobuses de Córdoba
+          </span>
+        </p>
+      </header>
+      <main class="flex flex-col gap-4 px-5 pt-1">
+        <h1 class="sr-only">CorBus: autobuses urbanos de Córdoba en directo</h1>
+        <div class="h-64 rounded-xl border border-border bg-card motion-safe:animate-pulse"></div>
+        <p class="text-base text-muted-foreground">Cargando…</p>
+      </main>
+      <div
+        class="fixed inset-x-0 bottom-0 h-[calc(4rem+env(safe-area-inset-bottom))] border-t border-border bg-card lg:hidden"
+      >
+      </div>
+    </div>
+  </BusApp>
+  <noscript>
+    <p class="fixed inset-x-4 top-4 z-50 rounded-lg border border-border bg-card p-4">
+      CorBus necesita JavaScript para mostrar las llegadas y el mapa. Se activa en los ajustes del
+      navegador.
+    </p>
+  </noscript>
+</BaseLayout>

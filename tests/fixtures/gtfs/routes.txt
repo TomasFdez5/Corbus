@@ -1,0 +1,4 @@
+﻿route_id,agency_id,route_short_name,route_long_name,route_desc,route_type,route_url,route_color,route_text_color
+2,1,02,L02: Fátima - Ciudad Sanitaria,,3,http://www.aucorsa.es/linea.asp?lin=02,DF0B18,FFFFFF
+18,1,C2,L18: Tendillas - S. Lorenzo - Tendillas,,3,http://www.aucorsa.es/linea.asp?lin=C2,F09271,000000
+49,1,49,Rfzo. Calasancio,,3,http://www.aucorsa.es/linea.asp?lin=49,000000,FFFFFF

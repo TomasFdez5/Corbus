@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+.vercel/
+coverage/
+*.tsbuildinfo
+
+# Downloaded GTFS zips and generated JSON (pnpm gtfs:build)
+.cache/
+src/data/gtfs/
+
+# Environment variables (the template stays tracked)
+.env*
+!.env.example
+
+# Local project documentation (product notes, prompts, internal docs)
+docs/
+
+# Logs
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+
+# Claude Code: local state and vendored third-party skills (`npx skills add`)
+.claude/
+skills-lock.json
+
+# Playwright MCP logs and snapshots
+.playwright-mcp/
+.playwright-mcin/

@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/hubot-sans';
+@import '@fontsource-variable/mona-sans';
+
+/* The theme is data-theme on <html>: set before first paint from the rider's choice or the OS. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Palette "Señal": values mirror DESIGN.md as light-dark(light, dark). */
+:root {
+  /* light-dark() below follows color-scheme, so the theme attribute switches every token. */
+  color-scheme: light;
+
+  --background: light-dark(#f3f5f8, #111a26);
+  --foreground: light-dark(#1b2a3f, #e4e9f0);
+  --card: light-dark(#fafbfc, #1a2533);
+  --muted: light-dark(#e8ecf1, #223044);
+  --muted-foreground: light-dark(#4f5f75, #a3afc0);
+  --primary: light-dark(#1b2a3f, #ebc36a);
+  --primary-foreground: light-dark(#f2c14e, #111a26);
+  --destructive: light-dark(#b42318, #f2867a);
+  --border: light-dark(#dce2ea, #2a3749);
+  --input: light-dark(#7d8ca1, #66768c);
+  --ring: light-dark(#2c4a6e, #ebc36a);
+  --radius: 0.625rem;
+
+  --brand-amber: light-dark(#f2c14e, #ebc36a);
+  /* Text-safe "live" color: amber fails AA on light surfaces. */
+  --live: light-dark(#2c4a6e, #ebc36a);
+  /* Hairline that keeps official line colors visible on any surface. */
+  --line-ring: light-dark(rgb(27 42 63 / 0.18), rgb(228 233 240 / 0.22));
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Hubot Sans Variable', 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Arrival minutes: the biggest type on any screen (the first arrival, then the rest). */
+  --text-eta-xl: 2.5rem;
+  --text-eta-xl--line-height: 1;
+  --text-eta: 1.75rem;
+  --text-eta--line-height: 1;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  /* shadcn "accent" is the hover/selected surface, not the brand amber. */
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-amber: var(--brand-amber);
+  --color-live: var(--live);
+  --color-line-ring: var(--line-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+}
+
+/* MapLibre's attribution is required by the data licence: keep it above the phone's bottom bar. */
+@media (max-width: 63.999rem) {
+  .maplibregl-map .maplibregl-ctrl-bottom-left,
+  .maplibregl-map .maplibregl-ctrl-bottom-right {
+    margin-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* The attribution follows the theme instead of staying a bright pill on the dark map. */
+.maplibregl-map .maplibregl-ctrl-attrib {
+  background-color: color-mix(in oklch, var(--card) 85%, transparent);
+  color: var(--muted-foreground);
+}
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: var(--foreground);
+}
