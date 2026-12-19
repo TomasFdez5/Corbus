@@ -97,7 +97,7 @@ export default function StopScreen(props: Props) {
 
   const data = arrivals.data;
   const unconfirmed = data?.arrivals.some((arrival) => arrival.source === 'unconfirmed') ?? false;
-  const boardEmpty = data !== null && data.arrivals.length === 0;
+  const boardEmpty = data?.arrivals.length === 0;
 
   // Only needed when the board is empty; coarse in time so it is not redone every second.
   const departuresAt = Math.floor(now / DEPARTURES_REFRESH_SECONDS) * DEPARTURES_REFRESH_SECONDS;

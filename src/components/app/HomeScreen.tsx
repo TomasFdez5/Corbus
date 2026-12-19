@@ -174,7 +174,7 @@ export default function HomeScreen({
           <p className="text-base text-muted-foreground" aria-live="polite">
             Buscando paradas cercanas…
           </p>
-        ) : permission === 'denied' || (nearby !== null && nearby.status === 'denied') ? (
+        ) : permission === 'denied' || nearby?.status === 'denied' ? (
           <LocationProblem error="denied" onSearch={onSearch} />
         ) : (
           <>
