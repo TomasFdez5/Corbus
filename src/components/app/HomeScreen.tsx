@@ -12,6 +12,7 @@ import { Attribution, EmptyState, RowList, SectionTitle } from './chrome';
 import { useInView, useStopArrivals, type LocationPermission } from './hooks';
 import { LocationProblem, type Nearby } from './NearbyScreen';
 import { DataNotice, DetourAlert, LINK } from './notices';
+import { InstallOption } from './pwa';
 import { FIELD_BOX } from './SearchField';
 
 /** Nearby stops previewed on the home. */
@@ -201,6 +202,8 @@ export default function HomeScreen({
       )}
 
       <Attribution className="mt-2" />
+      {/* Last: it shows up once the browser offers to install, and must not push anything. */}
+      <InstallOption />
     </>
   );
 }

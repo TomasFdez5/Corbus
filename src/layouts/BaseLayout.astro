@@ -37,6 +37,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#111a26" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>{title}</title>
     <!-- Before the first paint, so the page never flashes the other theme. -->
     <script is:inline>
@@ -49,6 +51,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.dataset.theme = theme;
+        // The media queries of theme-color follow the OS, not the rider's choice.
+        var metas = document.querySelectorAll('meta[name="theme-color"]');
+        var color = metas[theme === 'dark' ? 1 : 0].content;
+        metas.forEach(function (meta) {
+          meta.content = color;
+        });
+      })();
+    </script>
+    <!-- Here because the event may come before the app has loaded; InstallOption uses it. -->
+    <script is:inline>
+      (function () {
+        function keep(prompt) {
+          window.corbusInstallPrompt = prompt;
+          dispatchEvent(new Event('corbus:installprompt'));
+        }
+        addEventListener('beforeinstallprompt', function (event) {
+          event.preventDefault();
+          keep(event);
+        });
+        addEventListener('appinstalled', function () {
+          keep(null);
+        });
       })();
     </script>
   </head>

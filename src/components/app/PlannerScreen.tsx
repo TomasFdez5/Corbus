@@ -13,6 +13,7 @@ import { StopItem } from './board';
 import { ItemRow, ListSection, RowList, Screen, ScreenHeader, ScreenTitle } from './chrome';
 import LineBadge from './LineBadge';
 import { Notice } from './notices';
+import { InstallOption } from './pwa';
 import SearchField, { FIELD_INPUT } from './SearchField';
 
 const SUGGESTIONS = 6;
@@ -118,7 +119,10 @@ export default function Planner({
           <PlanOptions network={network} options={options} now={now} onSelect={onSelect} />
         </>
       ) : (
-        <FavoriteStops {...fields} />
+        <>
+          <FavoriteStops {...fields} />
+          <InstallOption />
+        </>
       )}
     </Screen>
   );

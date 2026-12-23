@@ -72,6 +72,7 @@ function trip(
 
 describe('buildNetworkData / decodeNetwork', () => {
   const data = buildNetworkData({
+    version: 'v1',
     serviceStart: '2026-11-21',
     serviceEnd: '2026-12-31',
     routes,
@@ -139,6 +140,7 @@ describe('buildNetworkData / decodeNetwork', () => {
   it('fails on a sequence with an unknown stop', () => {
     expect(() =>
       buildNetworkData({
+        version: 'v1',
         serviceStart: '2026-11-21',
         serviceEnd: '2026-12-31',
         routes,
@@ -187,7 +189,7 @@ describe('stopDestinations', () => {
 });
 
 describe('buildDayData / decodeDay', () => {
-  const day = buildDayData({ date: '20261123', schedule, routes, paths });
+  const day = buildDayData({ version: 'v1', date: '20261123', schedule, routes, paths });
 
   it('keeps the trips running that day, sorted by first time, with shared templates', () => {
     expect(day.trips.map(([id]) => id)).toEqual(['early', 'sameShape', 'noShape', 'late']);
@@ -207,6 +209,7 @@ describe('buildDayData / decodeDay', () => {
       day,
       decodeNetwork(
         buildNetworkData({
+          version: 'v1',
           serviceStart: '2026-11-21',
           serviceEnd: '2026-12-31',
           routes,
@@ -229,7 +232,13 @@ describe('buildDayData / decodeDay', () => {
     expect(decoded.tripsById.get('noShape')?.path).toBeNull();
   });
 
+  it('rejects a day built with another version of the network', () => {
+    expect(() => decodeDay(day, { version: 'v2', sequences: [] })).toThrow('version v1, not v2');
+  });
+
   it('is empty on a day without service', () => {
-    expect(buildDayData({ date: '20261122', schedule, routes, paths }).trips).toEqual([]);
+    expect(
+      buildDayData({ version: 'v1', date: '20261122', schedule, routes, paths }).trips,
+    ).toEqual([]);
   });
 });

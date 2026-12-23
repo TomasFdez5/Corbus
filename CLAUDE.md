@@ -54,20 +54,21 @@ Node **24.22.1** (`.nvmrc`, `engines.node`) and **pnpm** (pinned via `packageMan
 
 ## 3. Stack
 
-| Layer        | Choice                                                           |
-| ------------ | ---------------------------------------------------------------- |
-| Framework    | Astro (static output + on-demand endpoints), `@astrojs/vercel`   |
-| Islands      | React                                                            |
-| Language     | TypeScript (`astro/tsconfigs/strictest`)                         |
-| Styles       | Tailwind CSS v4 (`@tailwindcss/vite`)                            |
-| Components   | shadcn/ui (Radix base, CSS variables mapped to DESIGN.md tokens) |
-| Icons        | Lucide (`lucide-react`)                                          |
-| Fonts        | Hubot Sans + Mona Sans (Fontsource, self-hosted variable fonts)  |
-| Map          | MapLibre GL JS + OpenFreeMap tiles (Positron / Dark styles)      |
-| Validation   | Zod (through `astro/zod`)                                        |
-| Shared state | none today; nanostores only if strictly needed                   |
-| Tests        | Vitest                                                           |
-| Hosting      | Vercel                                                           |
+| Layer        | Choice                                                             |
+| ------------ | ------------------------------------------------------------------ |
+| Framework    | Astro (static output + on-demand endpoints), `@astrojs/vercel`     |
+| Islands      | React                                                              |
+| Language     | TypeScript (`astro/tsconfigs/strictest`)                           |
+| Styles       | Tailwind CSS v4 (`@tailwindcss/vite`)                              |
+| Components   | shadcn/ui (Radix base, CSS variables mapped to DESIGN.md tokens)   |
+| Icons        | Lucide (`lucide-react`)                                            |
+| Fonts        | Hubot Sans + Mona Sans (Fontsource, self-hosted variable fonts)    |
+| Map          | MapLibre GL JS + OpenFreeMap tiles (Positron / Dark styles)        |
+| PWA          | `@vite-pwa/astro` (`generateSW`), configured in `astro.config.mjs` |
+| Validation   | Zod (through `astro/zod`)                                          |
+| Shared state | none today; nanostores only if strictly needed                     |
+| Tests        | Vitest                                                             |
+| Hosting      | Vercel                                                             |
 
 ## 4. Structure
 
@@ -152,6 +153,15 @@ Local, untracked documentation lives in `docs/` (`product/`, `prompts/`, `intern
 - The browser gets compact data: the network (~150 KB gzip) once and one schedule file per service day (~30 KB gzip), never the full server schedule. Stop arrivals arrive precomputed from the server.
 - Live data is polled (paused when the tab is hidden); no WebSockets.
 - No new dependencies without approval. Prefer platform APIs.
+
+### Service worker
+
+- Precached: the shell of `/`, its JS, CSS and fonts. MapLibre is cached on first use; `/datos/*` is `NetworkFirst`; `/api/*` is never cached, so old arrivals cannot pass for live ones. Map tiles are not cached.
+- `build.client` must stay equal to `outDir`: the PWA integration writes to one and the Vercel adapter publishes the other.
+- `red.json` and the day files carry the same `version`; `decodeDay` rejects a day from another one.
+- A new version waits until the rider taps "Actualizar", so an old app can read freshly deployed `/datos` and `/api`. Never change those formats incompatibly under the same path: publish a new one.
+- Removing the integration does not uninstall the service worker from devices: publish a `/sw.js` that unregisters itself.
+- App icons (`public/pwa-*.png`, `apple-touch-icon.png`) are rendered from `favicon.svg`; the maskable and Apple ones with square corners.
 
 ## 12. Workflow
 

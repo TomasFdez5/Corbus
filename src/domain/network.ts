@@ -22,6 +22,8 @@ export type FrequencyEntry = [number, number, number, number];
 export type LineDirectionEntry = [0 | 1, number, string, (FrequencyEntry | null)[]];
 
 export type NetworkData = {
+  /** Identifies the data set: a day only decodes with the network it was built with. */
+  version: string;
   /** First and last service days, YYYYMMDD. */
   serviceStart: string;
   serviceEnd: string;
@@ -42,6 +44,8 @@ export type NetworkData = {
 export type DayTripEntry = [string, number, 0 | 1, number, number, number, number, number];
 
 export type DayData = {
+  /** Same as the version of its NetworkData. */
+  version: string;
   /** Service date, YYYYMMDD. */
   date: string;
   headsigns: string[];
@@ -52,6 +56,7 @@ export type DayData = {
 
 /** Builds /datos/red.json from the generated GTFS data. */
 export function buildNetworkData({
+  version,
   serviceStart,
   serviceEnd,
   routes,
@@ -60,6 +65,7 @@ export function buildNetworkData({
   shapes,
   paths,
 }: {
+  version: string;
   serviceStart: string;
   serviceEnd: string;
   routes: readonly Route[];
@@ -79,6 +85,7 @@ export function buildNetworkData({
   const stopIndex = new Map(stops.map((stop, index) => [stop.id, index]));
   const towards = stopDestinations(schedule);
   return {
+    version,
     serviceStart: serviceStart.replaceAll('-', ''),
     serviceEnd: serviceEnd.replaceAll('-', ''),
     routes: routes.map((route) => [
@@ -159,11 +166,13 @@ export function stopDestinations(
  * first time, then id, and repeated time patterns are stored once.
  */
 export function buildDayData({
+  version,
   date,
   schedule,
   routes,
   paths,
 }: {
+  version: string;
   date: string;
   schedule: Schedule;
   routes: readonly Pick<Route, 'id'>[];
@@ -210,6 +219,7 @@ export function buildDayData({
     });
 
   return {
+    version,
     date,
     headsigns: [...headsigns.keys()],
     templates: [...templates.keys()].map((key) => key.split(',').map(Number)),
@@ -266,6 +276,7 @@ export type NetworkPath = {
 };
 
 export type Network = {
+  version: string;
   serviceStart: string;
   serviceEnd: string;
   routes: NetworkRoute[];
@@ -300,6 +311,7 @@ export function decodeNetwork(data: NetworkData): Network {
     shapes.set(id, { points, distances: cumulativeDistances(points) });
   }
   return {
+    version: data.version,
     serviceStart: data.serviceStart,
     serviceEnd: data.serviceEnd,
     routes: data.routes.map(([id, slug, shortName, longName, color, textColor], index) => ({
@@ -341,7 +353,15 @@ export function decodeNetwork(data: NetworkData): Network {
   };
 }
 
-export function decodeDay(data: DayData, network: Pick<Network, 'sequences'>): DaySchedule {
+/** Throws when the day comes from another data set (one of the two was cached before a deploy). */
+export function decodeDay(
+  data: DayData,
+  network: Pick<Network, 'version' | 'sequences'>,
+): DaySchedule {
+  // Trips point at the network by index: with another version they would show false times.
+  if (data.version !== network.version) {
+    throw new Error(`Day ${data.date} is from version ${data.version}, not ${network.version}`);
+  }
   const trips = data.trips.map(
     ([id, route, direction, sequence, path, headsign, start, template]): Trip => ({
       id,

@@ -81,6 +81,7 @@ import Planner, {
   type PlanEnd,
   type PlanPoint,
 } from '../app/PlannerScreen';
+import { InstallOption, UpdateNotice, useAppUpdate } from '../app/pwa';
 import SearchScreen from '../app/SearchScreen';
 import StopScreen from '../app/StopScreen';
 import { useHashNav, type Nav } from '../app/useHashNav';
@@ -140,6 +141,7 @@ export default function BusApp() {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const online = useOnline();
   const permission = useLocationPermission();
+  const update = useAppUpdate();
 
   const { initial, hash: nav, navigate, goBack } = useHashNav();
   const { line } = nav;
@@ -201,7 +203,11 @@ export default function BusApp() {
   const gps = hasGps(feed.data, now);
   const status = dataStatus(feed, online, now);
   const sync = {
-    stale: staleSeconds(feed.receivedAt, openedAt, now),
+    // Opened without a connection: say so at once, not after the 30 s that hide a blip.
+    stale:
+      !online && feed.receivedAt === null
+        ? now - openedAt
+        : staleSeconds(feed.receivedAt, openedAt, now),
     offline: status?.kind === 'offline',
     onRefresh: () => {
       window.location.reload();
@@ -220,7 +226,7 @@ export default function BusApp() {
   const openStop =
     nav.stop === null ? undefined : network?.stops.find((stop) => stop.id === nav.stop);
   const followedBus = nav.trip === null ? undefined : tripBus(buses, nav.trip);
-  const showMapOnPhone = nav.view === 'mapa' && !openStop;
+  const showMapOnPhone = nav.view === 'mapa' && !openStop && !dataFailed;
   const mapVisible = isDesktop || showMapOnPhone;
   const mapReady = mapState === 'ready';
 
@@ -818,6 +824,7 @@ export default function BusApp() {
     <>
       <TopBar {...sync} theme={theme} onTheme={toggleTheme} />
       <TopNav current={tab} onTab={showTab} />
+      <UpdateNotice {...update} />
     </>
   );
   const renderScreen = (): ReactNode => {
@@ -825,8 +832,16 @@ export default function BusApp() {
       return (
         <Screen label="Error" header={topBar}>
           <ErrorNotice
-            title="No se han podido cargar las paradas y líneas"
-            text="Puede ser la conexión. Se puede volver a intentar."
+            title={
+              online
+                ? 'No se han podido cargar las paradas y líneas'
+                : 'Sin conexión y sin datos guardados'
+            }
+            text={
+              online
+                ? 'Puede ser la conexión. Se puede volver a intentar.'
+                : 'Las paradas y líneas se descargan con conexión y quedan guardadas para la próxima vez.'
+            }
             onRetry={() => {
               window.location.reload();
             }}
@@ -1023,6 +1038,7 @@ export default function BusApp() {
               <p className="text-base text-muted-foreground">Cargando paradas y líneas…</p>
             )}
             <Attribution className="mt-2" />
+            <InstallOption />
           </Screen>
         );
       case 'mapa':

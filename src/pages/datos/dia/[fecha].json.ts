@@ -1,7 +1,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 
 import { buildDayData } from '@/domain/network';
-import { getRoutes } from '@/lib/gtfs';
+import { getMeta, getRoutes } from '@/lib/gtfs';
 import { getPaths } from '@/lib/network';
 import { getSchedule } from '@/server/schedule';
 
@@ -14,6 +14,7 @@ export const getStaticPaths = (() => {
 export const GET = (({ params }) =>
   Response.json(
     buildDayData({
+      version: getMeta().builtAt,
       date: params.fecha ?? '',
       schedule: getSchedule(),
       routes: getRoutes(),

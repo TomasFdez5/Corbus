@@ -10,6 +10,7 @@ export const GET = (() => {
   const meta = getMeta();
   return Response.json(
     buildNetworkData({
+      version: meta.builtAt,
       serviceStart: meta.serviceStart,
       serviceEnd: meta.serviceEnd,
       routes: getRoutes(),

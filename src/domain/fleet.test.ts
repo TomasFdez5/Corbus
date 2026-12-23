@@ -16,6 +16,7 @@ import type { LiveVehicle } from './vehicles.ts';
 
 // One straight north-bound path of ~2.2 km with three stops, on line 02.
 const network = decodeNetwork({
+  version: 'v1',
   serviceStart: '20261121',
   serviceEnd: '20261231',
   routes: [['2', '02', '02', 'Fátima - Ciudad Sanitaria', '#DF0B18', '#FFFFFF']],
@@ -87,6 +88,7 @@ describe('ingestVehicles and liveBuses', () => {
 
   it('matches a bus waiting at the start of a loop to the start, not the end', () => {
     const loopNetwork = decodeNetwork({
+      version: 'v1',
       serviceStart: '20261121',
       serviceEnd: '20261231',
       routes: [['18', 'c2', 'C2', 'Tendillas - Tendillas', '#F09271', '#000000']],
